@@ -1,5 +1,4 @@
 import { configureStore } from '@reduxjs/toolkit'
-import { createWrapper } from 'next-redux-wrapper'
 
 import accountSlice, {accountReducer} from './accountSlice';
 import scriptsSlice, { scriptsReducer } from './scriptsSlice';
@@ -39,9 +38,5 @@ const reduxStore = configureStore({
       },
     }),
 })
-
-const createStore = () => reduxStore;
-
-export const reduxWrapper = createWrapper(createStore);
 
 export default reduxStore;

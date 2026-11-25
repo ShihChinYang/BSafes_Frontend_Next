@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { reduxWrapper } from '../reduxStore/store'
-import { useDispatch } from 'react-redux';
+import reduxStore from '../reduxStore/store'
+import { Provider, useDispatch } from 'react-redux';
 import Head from "next/head";
 import Script from 'next/script';
 
@@ -43,7 +43,7 @@ const isTwinPaper =
 
 const twinFontVars = `${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${newsreader.variable}`;
 
-function MyApp({ Component, pageProps }) {
+function AppContent({ Component, pageProps }) {
   const debugOn = true;
   const dispatch = useDispatch()
 
@@ -173,4 +173,13 @@ function MyApp({ Component, pageProps }) {
   )
 }
 
-export default reduxWrapper.withRedux(MyApp);
+// useDispatch() in AppContent needs the Provider above it, so wrap it here.
+function MyApp(props) {
+  return (
+    <Provider store={reduxStore}>
+      <AppContent {...props} />
+    </Provider>
+  )
+}
+
+export default MyApp;

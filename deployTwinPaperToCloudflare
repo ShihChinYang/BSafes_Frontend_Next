@@ -1,0 +1,4 @@
+# Deploys the Twin Paper build (run ./TwinPaperBuildAndAddSri first) to the
+# Cloudflare Pages project "twinpaper". bsafes.com deploys via deployToCloudflare.
+ npx wrangler login
+ npx wrangler pages deploy upload --project-name twinpaper --branch main

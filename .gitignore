@@ -38,6 +38,7 @@ buildForIOSColors
 buildForIOSBSafes
 buildForLocalBackup
 deployToCloudflare
+TwinPaperBuildAndAddSri
 runForIOS
 runForWeb
 runForTwinPaper
