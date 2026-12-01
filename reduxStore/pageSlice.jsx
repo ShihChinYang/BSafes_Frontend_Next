@@ -1356,6 +1356,40 @@ const startDownloadingContentImages = async (itemId, dispatch, getState) => {
     dispatch(setContentImagesAllDownloaded(true));
 }
 
+const isSpaceId = (id) => id.startsWith('u') || id.startsWith('t1') || id.startsWith('tc');
+const MAX_ITEM_PATH_DEPTH = 64; // guards against a loop in the container links
+
+/**
+ * Builds an item's path from the local backup database, the same way the server's
+ * /memberAPI/getItemPath does: [{ _id: spaceId }, { _id, _source }, ..., { _id: itemId, _source }],
+ * following each item's container up to its workspace.
+ */
+async function getItemPathFromLocalBackup(itemId) {
+    const itemPath = [];
+    let thisItemId = itemId;
+    for (let depth = 0; depth < MAX_ITEM_PATH_DEPTH; depth++) {
+        const result = await getPageItemFromLocalBackup({ itemId: thisItemId });
+        if (!result || result.status !== 'ok' || !result.item) {
+            throw new Error(`${thisItemId} is not in the local backup.`);
+        }
+        const item = result.item;
+        itemPath.unshift({ _id: thisItemId, _source: item });
+        const container = item.container;
+        if (!container) throw new Error(`${thisItemId} has no container.`);
+        if (isSpaceId(container)) {
+            itemPath.unshift({ _id: container });
+            return itemPath;
+        }
+        if (container.startsWith('t')) { // the trash box isn't an item in the local backup
+            itemPath.unshift({ _id: container });
+            if (item.space) itemPath.unshift({ _id: item.space });
+            return itemPath;
+        }
+        thisItemId = container;
+    }
+    throw new Error(`The path of ${itemId} is too deep.`);
+}
+
 function getItemPath(id, dispatch, getState) {
     return new Promise(async (resolve, reject) => {
         let itemId, state;
@@ -1363,6 +1397,26 @@ function getItemPath(id, dispatch, getState) {
             itemId = getBookIdFromPage(id);
         } else {
             itemId = id;
+        }
+        if (process.env.NEXT_PUBLIC_app === 'localBackup') {
+            try {
+                const itemPath = await getItemPathFromLocalBackup(itemId);
+                state = getState().page;
+                if (id !== state.activeRequest) {
+                    debugLog(debugOn, "Aborted");
+                    resolve();
+                    return;
+                }
+                if (id.startsWith('np') || id.startsWith('dp')) {
+                    itemPath.push({ _id: id });
+                }
+                dispatch(itemPathLoaded(itemPath));
+                resolve();
+            } catch (error) {
+                debugLog(debugOn, "woo... failed to get the item path from the local backup.", error);
+                reject(error);
+            }
+            return;
         }
         PostCall({
             api: '/memberAPI/getItemPath',
