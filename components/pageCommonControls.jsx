@@ -6,9 +6,10 @@ import Popover from 'react-bootstrap/Popover';
 
 import BSafesStyle from '../styles/BSafes.module.css'
 
-import { saveTipsSetting, getTipsSetting } from '../lib/helper';
+import { saveTipsSetting, getTipsSetting, readOnlyApp } from '../lib/helper';
 
-export default function PageCommonControls({ showWriteBtn = true, isEditing, onWrite, readyForSaving = true, onSave, onCancel, canEdit = true }) {
+export default function PageCommonControls({ showWriteBtn: showWriteBtnProp = true, isEditing, onWrite, readyForSaving = true, onSave, onCancel, canEdit = true }) {
+    const showWriteBtn = showWriteBtnProp && !readOnlyApp;
     const contentType = useSelector(state => state.page.contentType) || 'WritingPage';
     const pageCommonControlsBottom = useSelector(state => state.page.pageCommonControlsBottom);
     const [postionStyle, setPositionStyle] = useState({});

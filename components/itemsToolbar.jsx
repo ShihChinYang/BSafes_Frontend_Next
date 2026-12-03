@@ -16,7 +16,7 @@ import InputGroup from "react-bootstrap/InputGroup";
 import BSafesStyle from '../styles/BSafes.module.css'
 
 import { clearSelected, dropItemsThunk, trashItemsThunk, listContainersThunk, listItemsThunk } from "../reduxStore/containerSlice";
-import { debugLog } from "../lib/helper";
+import { debugLog, readOnlyApp } from "../lib/helper";
 
 export default function ItemsToolbar() {
     const debugOn = false;
@@ -40,7 +40,7 @@ export default function ItemsToolbar() {
 
     const currentItemPath = useSelector(state => state.page.itemPath);
     
-    const open = !router.asPath.includes('\/trashBox\/') && selectedItems && selectedItems.length > 0;
+    const open = !readOnlyApp && !router.asPath.includes('\/trashBox\/') && selectedItems && selectedItems.length > 0;
 
     const confirmInputRef = useRef(null);
 

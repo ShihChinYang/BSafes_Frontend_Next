@@ -15,6 +15,7 @@ import ItemTypeModal from './itemTypeModal'
 import BSafesStyle from '../styles/BSafes.module.css'
 
 import { getItemLink } from '../lib/bSafesCommonUI';
+import { readOnlyApp } from '../lib/helper';
 import { deselectItem, selectItem, clearSelected, dropItemsThunk, listItemsThunk } from '../reduxStore/containerSlice';
 
 export default function ItemCard({ itemIndex, item, onAdd, isOpenable = true }) {
@@ -177,11 +178,11 @@ export default function ItemCard({ itemIndex, item, onAdd, isOpenable = true }) 
                             {isOpenable && <a className={BSafesStyle.externalLink} target="_blank" href={getItemLink(item)} rel="noopener noreferrer">
                                 <i className="me-2 fa fa-external-link fa-lg text-dark" aria-hidden="true"></i>
                             </a>}
-                            <Form.Group className="me-2" >
+                            {!readOnlyApp && <Form.Group className="me-2" >
                                 <Form.Check type="checkbox" checked={!!selectedItems.find(e => e.id === item.id)} onChange={handleCheck} />
-                            </Form.Group>
+                            </Form.Group>}
 
-                            {isOpenable && !selectedItems.length &&
+                            {!readOnlyApp && isOpenable && !selectedItems.length &&
                                 <Dropdown align="end" className="justify-content-end">
                                     <Dropdown.Toggle as={plusToggle} variant="link">
 
@@ -193,7 +194,7 @@ export default function ItemCard({ itemIndex, item, onAdd, isOpenable = true }) 
                                     </Dropdown.Menu>
                                 </Dropdown>
                             }
-                            {isOpenable && !!selectedItems.length &&
+                            {!readOnlyApp && isOpenable && !!selectedItems.length &&
                                 <Dropdown align="end" className="justify-content-end">
                                     <Dropdown.Toggle as={sortToggle} variant="link">
 

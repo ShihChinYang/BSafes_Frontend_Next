@@ -15,7 +15,7 @@ import BSafesStyle from '../styles/BSafes.module.css'
 import BSafesProductsStyle from '../styles/bsafesProducts.module.css'
 import NewItemModal from "./newItemModal";
 
-import { debugLog } from "../lib/helper";
+import { debugLog, readOnlyApp } from "../lib/helper";
 import { products } from "../lib/productID";
 
 import { createANewItemThunk, clearNewItem, selectItem, clearReoloadAPage, setItemTrashed } from "../reduxStore/containerSlice";
@@ -225,7 +225,7 @@ export default function TopControlPanel({ pageNumber = null, onCoverClicked = nu
                                                         <Button variant='link' size='sm' className='text-white' id="gotoLastItemBtn" onClick={onGotoLastItem}><i className="fa fa-step-forward fa-lg" aria-hidden="true"></i></Button>
                                                     </>
                                                 }
-                                                {pageItemId && pageItemId.startsWith('p') &&
+                                                {!readOnlyApp && pageItemId && pageItemId.startsWith('p') &&
                                                     <>
                                                         <Dropdown align="end" className={`justify-content-end ${BSafesStyle.mt3px}`}>
                                                             <Dropdown.Toggle as={plusToggle} variant="link">
@@ -239,7 +239,7 @@ export default function TopControlPanel({ pageNumber = null, onCoverClicked = nu
                                                         </Dropdown>
                                                     </>
                                                 }
-                                                {!router.asPath.includes('\/contents\/') && pageItemId && (pageItemId.startsWith('p') || pageItemId.startsWith('b') || pageItemId.startsWith('f')) &&
+                                                {!readOnlyApp && !router.asPath.includes('\/contents\/') && pageItemId && (pageItemId.startsWith('p') || pageItemId.startsWith('b') || pageItemId.startsWith('f')) &&
                                                     <>
                                                         <Button variant='link' size='sm' className='text-white' onClick={onMore}><i className="fa fa-ellipsis-v fa-lg" aria-hidden="true"></i></Button>
                                                     </>

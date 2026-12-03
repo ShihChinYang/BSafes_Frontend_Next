@@ -166,7 +166,7 @@ export default function Workspace({ readyToList = false }) {
     useEffect(() => {
         if (newLocalItemUpdated) {
             dispatch(setNewLocalItemUpdated(false));
-            dispatch(listItemsThunk({ currentPage }));
+            dispatch(listItemsThunk({ pageNumber: currentPage }));
         }
     }, [newLocalItemUpdated]);
 

@@ -17,7 +17,7 @@ import ItemTypeModal from './itemTypeModal'
 
 import BSafesStyle from '../styles/BSafes.module.css'
 
-import { debugLog } from '../lib/helper';
+import { debugLog, readOnlyApp } from '../lib/helper';
 import { getItemLink } from '../lib/bSafesCommonUI';
 
 import { deselectItem, selectItem, dropItemsThunk} from '../reduxStore/containerSlice';
@@ -195,10 +195,10 @@ export default function ItemRow({ itemIndex, item , mode='listAll',  onAdd, onSe
                                 <a className={BSafesStyle.externalLink} target="_blank" href={getItemLink(item, false, productID)} rel="noopener noreferrer">
                                     <i className="me-2 fa fa-external-link fa-lg text-dark" aria-hidden="true"></i>
                                 </a>
-                                <Form.Group className="me-2" >
+                                {!readOnlyApp && <Form.Group className="me-2" >
                                     <Form.Check type="checkbox" checked={!!selectedItems.find(e=>e.id===item.id)}  onChange={handleCheck}/>
-                                </Form.Group>
-                                { !(selectedItems.length) &&
+                                </Form.Group>}
+                                { !readOnlyApp && !(selectedItems.length) &&
                                 <Dropdown align="end" className="justify-content-end">
                                     <Dropdown.Toggle as={plusToggle}  variant="link">
                                     
@@ -210,7 +210,7 @@ export default function ItemRow({ itemIndex, item , mode='listAll',  onAdd, onSe
                                     </Dropdown.Menu>
                                 </Dropdown>
                                 }
-                                { !!(selectedItems.length) && 
+                                { !readOnlyApp && !!(selectedItems.length) && 
                                     <Dropdown align="end" className="justify-content-end">
                                         <Dropdown.Toggle as={sortToggle}  variant="link">
                                     

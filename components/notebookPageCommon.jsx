@@ -82,7 +82,9 @@ export default function NotebookPageCommon({demo=false}) {
     }
 
     const handleContentsClicked = () => {
-        const contentsPageLink = `/${product}/contents/${container}`;
+        const notebookId = container || containerInWorkspace;
+        if (!notebookId) return;
+        const contentsPageLink = `/${product}/contents/${notebookId}`;
         router.push(contentsPageLink);
     }
 

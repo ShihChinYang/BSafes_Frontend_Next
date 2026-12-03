@@ -19,7 +19,7 @@ import jquery from "jquery"
 import BSafesStyle from '../styles/BSafes.module.css'
 
 import { getEditorConfig, newResultItem } from "../lib/bSafesCommonUI";
-import { debugLog, PostCall, convertUint8ArrayToBinaryString, getBrowserInfo, arraryBufferToStr } from "../lib/helper";
+import { readOnlyApp, debugLog, PostCall, convertUint8ArrayToBinaryString, getBrowserInfo, arraryBufferToStr } from "../lib/helper";
 import { putS3Object } from "../lib/s3Helper";
 import { generateNewItemKey, compareArraryBufferAndUnit8Array, encryptBinaryString, encryptLargeBinaryString, encryptChunkBinaryStringToBinaryStringAsync } from "../lib/crypto";
 import { rotateImage, downScaleImage } from '../lib/wnImage';
@@ -55,9 +55,10 @@ let FontsConfig = null;
  */
 
 
-export default function Editor({ editorId, mode, content, onContentRendered, onContentChanged, onPenClicked, showPen = true, editable = true, hideIfEmpty = false, writingModeReady = null, readOnlyModeReady = null, onDraftSampled = null, onDraftClicked = null, onDraftDelete = null, showTwinIcon = true, showDrawIcon = false, showWriteIcon = false, onDrawingClicked = null, drawingImageDone = null, drawingSnapshot = null }) {
+export default function Editor({ editorId, mode, content, onContentRendered, onContentChanged, onPenClicked, showPen = true, editable: editableProp = true, hideIfEmpty = false, writingModeReady = null, readOnlyModeReady = null, onDraftSampled = null, onDraftClicked = null, onDraftDelete = null, showTwinIcon = true, showDrawIcon = false, showWriteIcon = false, onDrawingClicked = null, drawingImageDone = null, drawingSnapshot = null }) {
     const debugOn = false;
     const dispatch = useDispatch();
+    const editable = editableProp && !readOnlyApp;
 
     const editorRef = useRef(null);
     const monitorExcalidrawCallback = useRef();

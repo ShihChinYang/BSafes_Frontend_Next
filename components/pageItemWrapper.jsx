@@ -269,10 +269,15 @@ const PageItemWrapper = ({ itemId, children }) => {
   }, [workspaceKeyReady, containerInWorkspace]);
 
   useEffect(() => {
-    if (newLocalItemUpdated) {
-      dispatch(setNewLocalItemUpdated(false));
-      dispatch(listItemsThunk({ currentPage }));
+    if (!newLocalItemUpdated) return;
+    const path = router.asPath.split('/')[2];
+    const isDiaryContents = path === 'contents' && pageItemId && pageItemId.startsWith('d');
+    if (isDiaryContents) return; // diaryContentsCommon re-lists the month it shows.
+    dispatch(setNewLocalItemUpdated(false));
+    if (path === 'contents' && containerInWorkspace && workspaceKeyReady) {
+      dispatch(listItemsThunk({ pageNumber: currentPage }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newLocalItemUpdated])
 
 

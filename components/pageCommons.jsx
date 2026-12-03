@@ -25,7 +25,7 @@ import BSafesStyle from '../styles/BSafes.module.css'
 import BSafesProductsStyle from '../styles/bsafesProducts.module.css'
 
 import { setIOSActivity, updateContentImagesDisplayIndex, downloadVideoThunk, setImageWordsMode, saveImageWordsThunk, saveDraftThunk, saveContentThunk, saveTitleThunk, uploadVideosThunk, setVideoWordsMode, saveVideoWordsThunk, uploadAudiosThunk, downloadAudioThunk, setAudioWordsMode, saveAudioWordsThunk, uploadImagesThunk, uploadAttachmentsThunk, setCommentEditorMode, saveCommentThunk, playingContentVideo, getS3SignedUrlForContentUploadThunk, setS3SignedUrlForContentUpload, loadDraftThunk, clearDraftThunk, setDraftLoaded, startDownloadingContentImagesForDraftThunk, loadDraftDataThunk, loadOriginalContentThunk, setContentType, setContentEditorMode, setInitialContentRendered, loadPageTemplate, clearPageTemplate, setContent, setNewContentRendered } from "../reduxStore/pageSlice";
-import { debugLog, getDataURLFromFile } from '../lib/helper';
+import { debugLog, getDataURLFromFile, readOnlyApp } from '../lib/helper';
 import { products, productIdDelimiter } from "../lib/productID";
 import { prepareTwinPaperDraft } from "../lib/twinPaper";
 import { set } from "date-fns";
@@ -55,6 +55,8 @@ export default function PageCommons() {
     const templateLoaded = useSelector(state => state.page.templateLoaded);
     const itemCopy = useSelector(state => state.page.itemCopy);
     const oldVersion = useSelector(state => state.page.oldVersion);
+    // Old versions and the local backup app are view-only.
+    const readOnly = oldVersion || readOnlyApp;
     const [titleEditorMode, setTitleEditorMode] = useState("ReadOnly");
     const titleEditorContent = useSelector(state => state.page.title);
     const contentEditorMode = useSelector(state => state.page.contentEditorMode);
@@ -424,15 +426,15 @@ export default function PageCommons() {
     }
 
     const videoPanels = videoPanelsState.map((item, index) =>
-        <VideoPanel key={item.queueId} panelIndex={"video_" + index} panel={item} onVideoClicked={onVideoClicked} editorMode={item.editorMode} onPenClicked={handlePenClicked} onContentChanged={handleContentChanged} editable={!editingEditorId && (activity === 0) && !checkingLatest} />
+        <VideoPanel key={item.queueId} panelIndex={"video_" + index} panel={item} onVideoClicked={onVideoClicked} editorMode={item.editorMode} onPenClicked={handlePenClicked} onContentChanged={handleContentChanged} editable={!editingEditorId && (activity === 0) && !checkingLatest && !readOnly} />
     )
 
     const audioPanels = audioPanelsState.map((item, index) =>
-        <AudioPanel key={item.queueId} panelIndex={"audio_" + index} panel={item} onAudioClicked={onAudioClicked} editorMode={item.editorMode} onPenClicked={handlePenClicked} onContentChanged={handleContentChanged} editable={!editingEditorId && (activity === 0) && !checkingLatest} />
+        <AudioPanel key={item.queueId} panelIndex={"audio_" + index} panel={item} onAudioClicked={onAudioClicked} editorMode={item.editorMode} onPenClicked={handlePenClicked} onContentChanged={handleContentChanged} editable={!editingEditorId && (activity === 0) && !checkingLatest && !readOnly} />
     )
 
     const imagePanels = imagePanelsState.map((item, index) =>
-        <ImagePanel key={item.queueId} panelIndex={"image_" + index} panel={item} onImageClicked={onImageClicked} editorMode={item.editorMode} onPenClicked={handlePenClicked} onContentChanged={handleContentChanged} editable={!editingEditorId && (activity === 0) && !checkingLatest} />
+        <ImagePanel key={item.queueId} panelIndex={"image_" + index} panel={item} onImageClicked={onImageClicked} editorMode={item.editorMode} onPenClicked={handlePenClicked} onContentChanged={handleContentChanged} editable={!editingEditorId && (activity === 0) && !checkingLatest && !readOnly} />
     )
 
     const handleTwinImage = async (e) => {
@@ -1085,7 +1087,7 @@ export default function PageCommons() {
                         }
                         <Row className={`${BSafesProductsStyle[`_RowXMargins`]} justify-content-center`}>
                             <div className={product.fixedSize ? "" : "col-sm-10 col-12"}>
-                                <Editor editorId="title" showWriteIcon={true} mode={titleEditorMode} content={titleEditorContent} onContentChanged={handleContentChanged} onPenClicked={handlePenClicked} readOnlyModeReady={handleReadOnlyModeReady} editable={!editingEditorId && (activity === 0) && !checkingLatest && (!oldVersion)} />
+                                <Editor editorId="title" showWriteIcon={true} mode={titleEditorMode} content={titleEditorContent} onContentChanged={handleContentChanged} onPenClicked={handlePenClicked} readOnlyModeReady={handleReadOnlyModeReady} editable={!editingEditorId && (activity === 0) && !checkingLatest && (!readOnly)} />
                             </div>
                         </Row>
                         {((productId === "" || product.fixedSize === undefined)) ?
@@ -1103,7 +1105,7 @@ export default function PageCommons() {
                     <div className={`justify-content-center ${contentType !== "DrawingPage" ? "row" : ""}`}>
                         <input ref={twinInputRef} onChange={handleTwinImage} type="file" accept="image/*" className="d-none editControl" id="twinImage" />
                         <div className={`contentEditorRow ${contentType !== "DrawingPage" ? "col-sm-10 col-12" : ""}`} style={{ minHeight: "280px" }} onClick={handleContentEditorClicked}>
-                            <Editor editorId="content" showDrawIcon={!contentType || contentType === 'DrawingPage'} showWriteIcon={!contentType || contentType === 'WritingPage'} mode={contentEditorMode} content={contentEditorContentWithImagesAndVideos || contentEditorContent} onContentRendered={handleContentRendered} onContentChanged={handleContentChanged} onPenClicked={handlePenClicked} editable={!editingEditorId && (activity === 0) && !checkingLatest && (!oldVersion) && contentImagesAllDisplayed} writingModeReady={handleContentWritingModeReady} readOnlyModeReady={handleContentReadOnlyModeReady} onDraftSampled={handleDraftSample} onDraftClicked={handleDraftClicked} onDraftDelete={handleDraftDelete} onDrawingClicked={handleDrawingClicked} drawingImageDone={handleDrawingImageDone} drawingSnapshot={drawingSnapshot} />
+                            <Editor editorId="content" showDrawIcon={!contentType || contentType === 'DrawingPage'} showWriteIcon={!contentType || contentType === 'WritingPage'} mode={contentEditorMode} content={contentEditorContentWithImagesAndVideos || contentEditorContent} onContentRendered={handleContentRendered} onContentChanged={handleContentChanged} onPenClicked={handlePenClicked} editable={!editingEditorId && (activity === 0) && !checkingLatest && (!readOnly) && contentImagesAllDisplayed} writingModeReady={handleContentWritingModeReady} readOnlyModeReady={handleContentReadOnlyModeReady} onDraftSampled={handleDraftSample} onDraftClicked={handleDraftClicked} onDraftDelete={handleDraftDelete} onDrawingClicked={handleDrawingClicked} drawingImageDone={handleDrawingImageDone} drawingSnapshot={drawingSnapshot} />
                         </div>
                     </div>
                 }
@@ -1112,7 +1114,7 @@ export default function PageCommons() {
                 <hr className="my-2 mx-3" />
                 {!turningPage && !(contentType === 'DrawingPage' && contentEditorMode === "Writing") &&
                     <div className={`${BSafesStyle.pageCommonsExtension}`}>
-                        {(!abort && !editingEditorId && (activity === 0) && !checkingLatest && (!oldVersion)) &&
+                        {(!abort && !editingEditorId && (activity === 0) && !checkingLatest && (!readOnly)) &&
                             <div className="videos">
                                 <input ref={videoFilesInputRef} onChange={handleVideoFiles} type="file" accept="video/*" multiple className="d-none editControl" id="videos" />
                                 <div className={product.fixedSize ? `${BSafesProductsStyle[`${productId}_RowXMargins`]}` : "row"}>
@@ -1130,7 +1132,7 @@ export default function PageCommons() {
                             </Col>
                         </div>
                         <br />
-                        {(!abort && !editingEditorId && (activity === 0) && !checkingLatest && (!oldVersion)) &&
+                        {(!abort && !editingEditorId && (activity === 0) && !checkingLatest && (!readOnly)) &&
                             <div className="images">
                                 <input ref={imageFilesInputRef} onChange={handleImageFiles} type="file" multiple accept="image/*" className="d-none editControl" id="images" />
                                 <div className={product.fixedSize ? `${BSafesProductsStyle[`${productId}_RowXMargins`]}` : "row"}>
@@ -1148,7 +1150,7 @@ export default function PageCommons() {
                             </Col>
                         </div>
                         <br />
-                        {(!abort && !editingEditorId && (activity === 0) && !checkingLatest && (!oldVersion)) &&
+                        {(!abort && !editingEditorId && (activity === 0) && !checkingLatest && (!readOnly)) &&
                             <div className="audios">
                                 <input ref={audioFilesInputRef} onChange={handleAudioFiles} type="file" accept="audio/*" multiple className="d-none editControl" id="audios" />
                                 <div className={product.fixedSize ? `${BSafesProductsStyle[`${productId}_RowXMargins`]}` : "row"}>
@@ -1166,7 +1168,7 @@ export default function PageCommons() {
                             </Col>
                         </div>
                         <br />
-                        {(!abort && !editingEditorId && (activity === 0) && !checkingLatest && (!oldVersion)) &&
+                        {(!abort && !editingEditorId && (activity === 0) && !checkingLatest && (!readOnly)) &&
                             <div className="attachments">
                                 <input ref={attachmentsInputRef} onChange={handleAttachments} type="file" multiple className="d-none editControl" id="attachments" />
                                 <div className={product.fixedSize ? `${BSafesProductsStyle[`${productId}_RowXMargins`]}` : "row"}>
@@ -1186,9 +1188,9 @@ export default function PageCommons() {
                         <br />
                         {photoSwipeGallery()}
                     </div>}
-                {false && itemCopy && <Comments handleContentChanged={handleContentChanged} handlePenClicked={handlePenClicked} editable={!editingEditorId && (activity === 0) && !checkingLatest && (!oldVersion)} />}
+                {false && itemCopy && <Comments handleContentChanged={handleContentChanged} handlePenClicked={handlePenClicked} editable={!editingEditorId && (activity === 0) && !checkingLatest && (!readOnly)} />}
                 {
-                    <PageCommonControls isEditing={editingEditorId} onWrite={handleWrite} readyForSaving={(S3SignedUrlForContentUpload !== null) || readyForSaving} onSave={handleSave} onCancel={handleCancel} canEdit={(!editingEditorId && (activity === 0) && !checkingLatest && (!oldVersion) && contentImagesAllDisplayed)} />
+                    <PageCommonControls isEditing={editingEditorId} onWrite={handleWrite} readyForSaving={(S3SignedUrlForContentUpload !== null) || readyForSaving} onSave={handleSave} onCancel={handleCancel} canEdit={(!editingEditorId && (activity === 0) && !checkingLatest && (!readOnly) && contentImagesAllDisplayed)} />
                 }
                 {(contentImagesDownloadQueue.length !== 0) && !contentImagesAllDisplayed &&
                     <div className='fixed-bottom'>

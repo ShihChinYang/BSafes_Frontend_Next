@@ -22,6 +22,7 @@ import { setPageStyle } from "../reduxStore/pageSlice";
 
 import { products, DiaryDemo } from "../lib/productID";
 import { debugLog } from "../lib/helper";
+import { setNewLocalItemUpdated } from "../reduxStore/localBackupSlice";
 
 
 export default function DiaryContentsCommon({ demo = false }) {
@@ -37,6 +38,7 @@ export default function DiaryContentsCommon({ demo = false }) {
 
     const mode = useSelector(state => state.container.mode);
     const containerInWorkspace = useSelector(state => state.container.container);
+    const newLocalItemUpdated = useSelector(state => state.localBackup.newLocalItemUpdated);
     const startDateValue = useSelector(state => state.container.startDateValue);
     const [startDate, setStartDate] = useState(new Date(startDateValue));
     const diaryContentsPageFirstLoaded = useSelector(state => state.container.diaryContentsPageFirstLoaded);
@@ -111,6 +113,16 @@ export default function DiaryContentsCommon({ demo = false }) {
         if (derivedSearchMode === 'search')
             dispatch(searchItemsThunk({ searchValue, pageNumber }));
     }
+
+    // Local backup app: re-list the month shown after the backup is updated from the cloud.
+    useEffect(() => {
+        if (!newLocalItemUpdated) return;
+        dispatch(setNewLocalItemUpdated(false));
+        if (mode !== 'search' && workspaceKeyReady && containerInWorkspace) {
+            dispatch(listItemsThunk({ startDate: format(startDate, 'yyyyLL') }));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [newLocalItemUpdated])
 
     useEffect(() => {
         let currentMonth = startDate.getMonth();

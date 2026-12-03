@@ -5,7 +5,7 @@ import ItemTypeModal from './itemTypeModal'
 
 import BSafesStyle from '../styles/BSafes.module.css'
 
-import { debugLog } from '../lib/helper'
+import { debugLog, readOnlyApp } from '../lib/helper'
 
 export default function AddAnItemButton({forcedType=null, addAnItem, pageOnly=false}) {
     const debugOn = false;
@@ -26,6 +26,8 @@ export default function AddAnItemButton({forcedType=null, addAnItem, pageOnly=fa
         setShow(false);
         addAnItem(itemType, 'addAnItemOnTop');
     }
+
+    if (readOnlyApp) return null;
 
     return (
         <>

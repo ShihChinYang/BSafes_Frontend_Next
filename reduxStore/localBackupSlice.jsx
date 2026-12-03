@@ -643,6 +643,10 @@ export const updateLocalBackupThunk = (data) => async (dispatch, getState) => {
         }).finally(() => {
             // Always clear the "updating" flag, however the update ended, so the buttons are enabled again.
             dispatch(setUpdatingBackup(false));
+            // Re-list the open container so new, moved and changed items show in their latest positions.
+            // (The per-item signal above only fires for items with newly downloaded objects; a move
+            // re-saves an existing version and downloads nothing.)
+            dispatch(setNewLocalItemUpdated(true));
         });
     });
     return syncError ? { ok: false, error: syncError } : { ok: true };

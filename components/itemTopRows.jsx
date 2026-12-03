@@ -25,6 +25,7 @@ import { clearItemVersions, getItemVersionsHistoryThunk, saveTagsThunk } from ".
 
 import { getItemLink } from "../lib/bSafesCommonUI";
 import { products } from "../lib/productID";
+import { readOnlyApp } from "../lib/helper";
 
 export default function ItemTopRows({cover=false}) {
     const dispatch = useDispatch();
@@ -101,7 +102,7 @@ export default function ItemTopRows({cover=false}) {
                     <label className="mx-1 pull-right"><span><i className={`fa fa-tags ${(BSafesProductsStyle[`${productId}_TagsLable`] || BSafesProductsStyle[`_TagsLable`])} ${cover?(BSafesProductsStyle[`${productId}_TagsColor`] || BSafesProductsStyle[`_TagsColor`]):""}`} aria-hidden="true"></i></span></label>
                 </Col>
                 <Col xs="8" className={cover?`${BSafesProductsStyle[`${productId}_TagsInput`] || BSafesProductsStyle[`_TagsInput`]}`:""}>
-                    {oldVersion ?
+                    {(oldVersion || readOnlyApp) ?
                         <TagsInput value={tags} onChange={handleChange} disabled/>
                         :
                         <TagsInput value={tags} onChange={handleChange} />

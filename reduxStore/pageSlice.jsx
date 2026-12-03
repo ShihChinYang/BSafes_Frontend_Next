@@ -2980,6 +2980,18 @@ function prepareAnIndexedPageBackup(type, data, getState) {
         };
         item.attachments = ["Zero", attachment];
     }
+
+    // The server derives these from the page id when it creates the page (see createANotebookPage /
+    // createADiaryPage in BSafes_Serverless), so the backup of the creation version carries them too.
+    const lastIdPart = id.split(':').pop();
+    if (itemType === 'NP') {
+        item.pageNumber = parseInt(lastIdPart);
+        item.position = createdTime;
+    } else {
+        const pageDate = parseInt(lastIdPart.replace(/-/g, ""));
+        item.pageDate = pageDate;
+        item.position = pageDate;
+    }
     return item;
 }
 

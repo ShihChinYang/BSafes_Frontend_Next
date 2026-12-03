@@ -14,7 +14,7 @@ import BSafesStyle from '../styles/BSafes.module.css'
 
 import { stopUploadingAnAttachment, uploadAttachmentsThunk, downloadAnAttachmentThunk, stopDownloadingAnAttachment, deleteAnAttachmentThunk, setAttachmentSelectedForDownload } from '../reduxStore/pageSlice';
 import { numberWithCommas } from '../lib/bSafesCommonUI'
-import { debugLog } from '../lib/helper'
+import { debugLog, readOnlyApp } from '../lib/helper'
 
 export default function AttachmentPanel({ panelIndex, panel }) {
     const debugOn = true;
@@ -91,13 +91,13 @@ export default function AttachmentPanel({ panelIndex, panel }) {
                     </Col>
                     <Col xs={4} md={3}>
                         <div>
-                            <DropdownButton variant="link" align="end" title={
+                            {!readOnlyApp && <DropdownButton variant="link" align="end" title={
                                 <span>
                                     <i className="text-dark fa fa-ellipsis-v fa-lg" aria-hidden="true"></i>
                                 </span>
                             } className={`${BSafesStyle.attachmentMoreBtn} pull-right`} id="dropdown-menu-align-end">
                                 <Dropdown.Item eventKey="1" onClick={handleDelete}>Delete</Dropdown.Item>
-                            </DropdownButton>
+                            </DropdownButton>}
                             {(panel.status === "Uploaded" || panel.status === "Downloaded") && <Button variant='link' className='pt-0 px-2 pull-right' onClick={handleDownload}><i className="text-dark fa fa-download fa-lg" aria-hidden="true"></i></Button>}
                             <a ref={saveFileRef} href={panel.link} download={panel.fileName} className="d-none">Save</a>
                             {(panel.status === "UploadFailed" || panel.status === "DownloadFailed") && <OverlayTrigger
