@@ -122,6 +122,15 @@ export default function Checkout() {
             clearPendingApppleTransaction();
             setAppleTransactionCompleted(true);
         } else {
+            if (response.error && response.error.includes('Past transation')) {
+                if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.toggleMessageHandler) {
+                    window.webkit.messageHandlers.toggleMessageHandler.postMessage({
+                        "action": 'finishTransaction',
+                    });
+                }
+            }
+            clearPendingApppleTransaction();
+            setAppleTransactionCompleted(true);
             console.log("reportAnAppleTransactionCallback returns error, pending: ", pendingAppleTransaction)
             setReportAnAppleTransactionError(response.error);
         }

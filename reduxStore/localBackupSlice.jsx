@@ -20,6 +20,8 @@ const initialState = {
     error: null,
     signedUrlForBackup: null,
     newLocalItemUpdated: false,
+    // Set when an update from the cloud brought in new item versions: the open page reloads.
+    openPageRefreshNeeded: false,
     lastUpdatedTime: 0,
     statusBarMessage: "",
     updatingBackup: false,
@@ -60,6 +62,9 @@ const localBackupSlice = createSlice({
         setNewLocalItemUpdated: (state, action) => {
             state.newLocalItemUpdated = action.payload;
         },
+        setOpenPageRefreshNeeded: (state, action) => {
+            state.openPageRefreshNeeded = action.payload;
+        },
         setLastUpdatedTime: (state, action) => {
             state.lastUpdatedTime = action.payload;
         },
@@ -76,7 +81,7 @@ const localBackupSlice = createSlice({
 })
 
 
-export const { resetAuthActivity, activityStart, activityDone, activityError, setSignedUrlForBackup, setNewLocalItemUpdated, setStatusBarMessage, setStatusBarProgress, setLastUpdatedTime, setUpdatingBackup } = localBackupSlice.actions;
+export const { resetAuthActivity, activityStart, activityDone, activityError, setSignedUrlForBackup, setNewLocalItemUpdated, setOpenPageRefreshNeeded, setStatusBarMessage, setStatusBarProgress, setLastUpdatedTime, setUpdatingBackup } = localBackupSlice.actions;
 export const localBackupReducer = localBackupSlice.reducer;
 const newActivity = async (dispatch, type, activity) => {
     dispatch(activityStart(type));
@@ -211,6 +216,7 @@ export const getBackupTokenThunk = (data) => async (dispatch, getState) => {
  */
 export const updateLocalBackupThunk = (data) => async (dispatch, getState) => {
     let syncError = null;
+    let itemVersionsAdded = 0;
     await newActivity(dispatch, localBackupActivity.DownloadItemVersionsBackup, () => {
         return new Promise(async (resolve, reject) => {
             dispatch(setUpdatingBackup(true));
@@ -342,6 +348,7 @@ export const updateLocalBackupThunk = (data) => async (dispatch, getState) => {
                                     const data = await getS3Object(signedUrl);
                                     const itemVersion = JSON.parse(data.binaryString);
                                     const result = await window.desktopAPI.addAnItemVersion(memberId, keys[i].key, itemVersion);
+                                    if (result && result.status === "ok") itemVersionsAdded++;
                                 }
                             } else {
                                 break;
@@ -647,6 +654,8 @@ export const updateLocalBackupThunk = (data) => async (dispatch, getState) => {
             // (The per-item signal above only fires for items with newly downloaded objects; a move
             // re-saves an existing version and downloads nothing.)
             dispatch(setNewLocalItemUpdated(true));
+            // Reload the open page too, if anything changed: its title, content or anything else may have.
+            if (itemVersionsAdded > 0) dispatch(setOpenPageRefreshNeeded(true));
         });
     });
     return syncError ? { ok: false, error: syncError } : { ok: true };

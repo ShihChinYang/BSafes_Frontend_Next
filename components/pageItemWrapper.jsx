@@ -12,7 +12,7 @@ import BSafesStyle from '../styles/BSafes.module.css'
 
 import { clearContainer, initContainer, initWorkspaceThunk, changeContainerOnly, clearItems, listItemsThunk, setWorkspaceKeyReady, setStartDateValue, setDiaryContentsPageFirstLoaded, setTurningPage, setCurrenPage } from '../reduxStore/containerSlice';
 import { abort, clearPage, initPage, setChangingPage, setContainerData, setPageItemId, setPageStyle, decryptPageItemThunk, getPageItemThunk, setDraftInterval } from "../reduxStore/pageSlice";
-import { setNewLocalItemUpdated } from "../reduxStore/localBackupSlice";
+import { setNewLocalItemUpdated, setOpenPageRefreshNeeded } from "../reduxStore/localBackupSlice";
 
 import { debugLog } from "../lib/helper";
 import { setServiceWorkerRegistered } from "../reduxStore/auth";
@@ -52,6 +52,7 @@ const PageItemWrapper = ({ itemId, children }) => {
   const itemCopy = useSelector(state => state.page.itemCopy);
 
   const newLocalItemUpdated = useSelector(state => state.localBackup.newLocalItemUpdated);
+  const openPageRefreshNeeded = useSelector(state => state.localBackup.openPageRefreshNeeded);
 
   debugLog(debugOn, "aborted: ", aborted);
   debugLog(debugOn, "itemId: ", itemId);
@@ -279,6 +280,20 @@ const PageItemWrapper = ({ itemId, children }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newLocalItemUpdated])
+
+  // Local backup app: after an update from the cloud brought in new item versions, reload the open
+  // page (or cover) from the backup, the same way as moving to another page: clear it, and the
+  // effect above that watches pageItemId loads it again. Contents pages are re-listed instead.
+  useEffect(() => {
+    if (!openPageRefreshNeeded) return;
+    dispatch(setOpenPageRefreshNeeded(false));
+    const path = router.asPath.split('/')[2];
+    if (path === 'contents' || !pageItemId) return;
+    dispatch(abort());
+    dispatch(clearPage());
+    dispatch(initPage());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openPageRefreshNeeded])
 
 
   return (
