@@ -810,7 +810,8 @@ export default function Editor({ editorId, mode, content, onContentRendered, onC
                                 {((productId !== "") && (product.fixedSize)) && (!content || content === '<h2></h2>') &&
                                     <h6 className='m-0 text-secondary'>Title</h6>
                                 }
-                                <div className="inner-html" ref={editorRef} dangerouslySetInnerHTML={{ __html: content }} style={{ overflowX: 'auto' }}>
+                                {/* React leaves innerHTML untouched when __html is null, so a cleared title (e.g. switching versions) would keep showing the old one. */}
+                                <div className="inner-html" ref={editorRef} dangerouslySetInnerHTML={{ __html: content || '' }} style={{ overflowX: 'auto' }}>
                                 </div>
                             </div>
                             {showPen && editable && productId !== "" && product.fixedSize && showWriteIcon &&
