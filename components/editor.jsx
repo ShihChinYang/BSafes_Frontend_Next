@@ -71,7 +71,7 @@ export default function Editor({ editorId, mode, content, onContentRendered, onC
     const itemKey = useSelector(state => state.page.itemKey);
     const itemIV = useSelector(state => state.page.itemIV);
     const draft = useSelector(state => state.page.draft);
-    const contentType = useSelector(state => state.page.contentType) || 'WritingPage';
+    const contentType = useSelector(state => state.page.contentType);
     const pageTemplate = useSelector(state => state.page.pageTemplate);
     const draftInterval = useSelector(state => state.page.draftInterval);
     const productId = useSelector(state => state.product.currentProduct);
