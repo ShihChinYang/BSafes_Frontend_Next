@@ -15,7 +15,7 @@ import format from "date-fns/format";
 import ContentPageLayout from '../../components/layouts/contentPageLayout';
 
 import { accountActivity } from '../../lib/activities'
-import { getInvoiceThunk, getTransactionsThunk, setCheckoutPlan } from '../../reduxStore/accountSlice';
+import { getInvoiceThunk, getTransactionsThunk, setCheckoutPlan, reportAnAppleTransactionThunk } from '../../reduxStore/accountSlice';
 
 import { debugLog } from '../../lib/helper'
 
@@ -28,6 +28,7 @@ export default function Payment() {
     const [plan, setPlan] = useState('yearly');
 
     const isLoggedIn = useSelector(state => state.auth.isLoggedIn);
+    const paymentUUID = useSelector(state => state.auth.paymentUUID);
     const invoice = useSelector(state => state.account.invoice);
     const transactions = useSelector(state => state.account.transactions);
 
@@ -118,8 +119,51 @@ export default function Payment() {
         dispatch(activityDone(accountActivity.AndroidInAppPurchase))
     }
 
+    const loadInvoice = () => {
+        dispatch(setCheckoutPlan(null));
+        dispatch(getInvoiceThunk());
+        dispatch(getTransactionsThunk());
+    }
+
+    // iOS: a purchase that was paid but never reported/finished (app killed, network error ...)
+    // is reported before the invoice is loaded, so the member isn't asked to pay twice.
+    const unfinishedTransactionWebCallFromIOS = (data) => {
+        debugLog(debugOn, 'unfinishedTransactionWebCall', data);
+        if (data.status !== 'ok') {
+            loadInvoice();
+            return;
+        }
+        const transaction = data.transaction;
+        dispatch(reportAnAppleTransactionThunk({
+            transaction,
+            recovery: true,
+            callback: (response) => {
+                if (response.status === 'ok') {
+                    window.webkit.messageHandlers.toggleMessageHandler.postMessage({
+                        "action": 'finishTransaction',
+                        "transactionId": transaction.id
+                    });
+                } else {
+                    debugLog(debugOn, 'Recovering an unfinished Apple transaction failed: ', response.error);
+                }
+                loadInvoice();
+            }
+        }));
+    }
+
     useEffect(() => {
         if (isLoggedIn) {
+            if (process.env.NEXT_PUBLIC_platform === 'iOS' && paymentUUID) {
+                if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.toggleMessageHandler) {
+                    debugLog(debugOn, "Check unfinished transaction ...")
+                    window.bsafesNative.unfinishedTransactionWebCall = unfinishedTransactionWebCallFromIOS;
+                    window.webkit.messageHandlers.toggleMessageHandler.postMessage({
+                        "action": 'checkUnfinishedTransaction',
+                        "paymentUUID": paymentUUID
+                    });
+                    return;
+                }
+            }
             if (process.env.NEXT_PUBLIC_platform === 'android') {
                 if (window.Android) {
                     debugLog(debugOn, "Check pending purchase ...")
@@ -130,11 +174,9 @@ export default function Payment() {
                     }
                 }
             }
-            dispatch(setCheckoutPlan(null));
-            dispatch(getInvoiceThunk());
-            dispatch(getTransactionsThunk());
+            loadInvoice();
         }
-    }, [isLoggedIn])
+    }, [isLoggedIn, paymentUUID])
 
     return (
         <ContentPageLayout>

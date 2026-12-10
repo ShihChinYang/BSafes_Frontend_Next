@@ -41,6 +41,7 @@ const initialState = {
     clientEncryptionKey: null,
     froalaLicenseKey: null,
     stripePublishableKey: null,
+    paymentUUID: null,
     v2NextAuthStep: null,
     mfa: null,
     demoMode: false,
@@ -125,7 +126,7 @@ const authSlice = createSlice({
             }
             state.froalaLicenseKey = action.payload.froalaLicenseKey;
             state.stripePublishableKey = action.payload.stripePublishableKey;
-            
+            if (action.payload.paymentUUID) state.paymentUUID = action.payload.paymentUUID;
         },
         loggedOut: (state, action) => {
             state.isLoggedIn = false;
@@ -136,6 +137,7 @@ const authSlice = createSlice({
             state.searchIV = null;
             state.froalaLicenseKey = null;
             state.stripePublishableKey = null;
+            state.paymentUUID = null;
         },
         setAccountVersion: (state, action) => {
             state.accountVersion = action.payload;

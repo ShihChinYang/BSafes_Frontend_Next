@@ -416,7 +416,8 @@ export const reportAnAppleTransactionThunk = (data) => async (dispatch, getState
             PostCall({
                 api: '/memberAPI/reportAnAppleTransaction',
                 body: {
-                    transaction: data.transaction
+                    transaction: data.transaction,
+                    recovery: !!data.recovery
                 }
             }).then(data => {
                 debugLog(debugOn, 'reportAnAppleTransaction: ', data);
