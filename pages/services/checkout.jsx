@@ -34,6 +34,8 @@ export default function Checkout() {
 
     const isLoggedIn = useSelector(state => state.auth.isLoggedIn);
     const memberId = useSelector(state => state.auth.memberId);
+    const accountVersion = useSelector(state => state.auth.accountVersion);
+    const paymentUUID = useSelector(state => state.auth.paymentUUID);
     const stripeClientSecret = useSelector(state => state.account.stripeClientSecret);
     const appleClientSecret = useSelector(state => state.account.appleClientSecret);
     const androidClientSecret = useSelector(state => state.account.androidClientSecret);
@@ -43,33 +45,18 @@ export default function Checkout() {
     const planOptions = invoice && invoice.planOptions;
     const planId = planOptions && planOptions[checkoutPlan].planId;
 
+    // iOS in-app purchases need the member's paymentUUID (appAccountToken); v1 accounts don't get one.
+    const inAppPurchaseUnavailable = process.env.NEXT_PUBLIC_platform === 'iOS' && isLoggedIn && (accountVersion === 'v1' || !paymentUUID);
+
     debugLog(debugOn, `isLoggedIn: ${isLoggedIn}, checkoutPlan: ${checkoutPlan}`)
 
     const savePendingAppleTransaction = (transaction) => {
         debugLog(debugOn, "savePendingAppleTransaction - ")
         setPendingAppleTransaction(transaction);
-        let pendingAppleTransactions = localStorage.getItem('pendingAppleTransactions');
-        if (pendingAppleTransactions && pendingAppleTransactions !== 'null') {
-            pendingAppleTransactions = JSON.parse(pendingAppleTransactions);
-        } else {
-            pendingAppleTransactions = {};
-        }
-        pendingAppleTransactions[memberId] = transaction;
-        pendingAppleTransactions = JSON.stringify(pendingAppleTransactions)
-        localStorage.setItem('pendingAppleTransactions', pendingAppleTransactions);
     }
     const clearPendingApppleTransaction = () => {
         debugLog(debugOn, "clearPendingApppleTransaction - ")
         setPendingAppleTransaction(null);
-        let pendingAppleTransactions = localStorage.getItem('pendingAppleTransactions');
-        if (pendingAppleTransactions && pendingAppleTransactions !== 'null') {
-            pendingAppleTransactions = JSON.parse(pendingAppleTransactions);
-        } else {
-            pendingAppleTransactions = {};
-        }
-        pendingAppleTransactions[memberId] = null;
-        pendingAppleTransactions = JSON.stringify(pendingAppleTransactions)
-        localStorage.setItem('pendingAppleTransactions', pendingAppleTransactions);
     }
 
     const savePendingAndroidPurchase = (purchase) => {
@@ -117,6 +104,7 @@ export default function Checkout() {
             if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.toggleMessageHandler) {
                 window.webkit.messageHandlers.toggleMessageHandler.postMessage({
                     "action": 'finishTransaction',
+                    "transactionId": pendingAppleTransaction.id
                 });
             }
             clearPendingApppleTransaction();
@@ -171,6 +159,7 @@ export default function Checkout() {
     useEffect(() => {
         if (isLoggedIn && checkoutPlan) {
             if (process.env.NEXT_PUBLIC_platform === 'iOS') {
+                if (inAppPurchaseUnavailable) return;
                 debugLog(debugOn, 'createApplePaymentIntentThunk')
                 dispatch(createApplePaymentIntentThunk({ checkoutPlan }));
             } if (process.env.NEXT_PUBLIC_platform === 'android') {
@@ -180,7 +169,7 @@ export default function Checkout() {
                 dispatch(createPaymentIntentThunk({ checkoutPlan }));
             }
         }
-    }, [isLoggedIn, checkoutPlan])
+    }, [isLoggedIn, checkoutPlan, inAppPurchaseUnavailable])
 
     useEffect(() => {
         if (pendingAppleTransaction) {
@@ -237,7 +226,8 @@ export default function Checkout() {
                 window.webkit.messageHandlers.toggleMessageHandler.postMessage({
                     "action": 'checkout',
                     "planId": inAppProductId,
-                    "appleClientSecret": appleClientSecret
+                    "appleClientSecret": appleClientSecret,
+                    "paymentUUID": paymentUUID
                 });
             }
             dispatch(clearAppleClientSecret())
@@ -291,6 +281,15 @@ export default function Checkout() {
                     </Row>
                 }
                 <br />
+                {inAppPurchaseUnavailable &&
+                    <Row>
+                        <Col xs={{ span: 12 }} sm={{ span: 10, offset: 1 }} md={{ span: 8, offset: 2 }} lg={{ span: 6, offset: 3 }}>
+                            {accountVersion === 'v1' ?
+                                `In-app purchase is not available for this account. Please pay on the web at v2.bsafes.com.` :
+                                `In-app purchase is not available right now. Please log out, log in again, and retry.`}
+                        </Col>
+                    </Row>
+                }
                 {((process.env.NEXT_PUBLIC_platform === 'iOS' && reportAnAppleTransactionError && !reportAnAppleTransactionError.startsWith('Invalid transaction')) || (process.env.NEXT_PUBLIC_platform === 'android' && reportAnAndroidPurchaseError && !reportAnAndroidPurchaseError.startsWith('Invalid purchase'))) &&
                     <Row>
                         <Col xs={{ span: 12 }} sm={{ span: 10, offset: 1 }} md={{ span: 8, offset: 2 }} lg={{ span: 6, offset: 3 }}>
