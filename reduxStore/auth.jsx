@@ -13,7 +13,7 @@ import { cleanContainerSlice } from './containerSlice';
 import { cleanPageSlice } from './pageSlice';
 import { cleanTeamSlice } from './teamSlice';
 
-const debugOn = false;
+const debugOn = true;
 
 const initialState = {
     activity: 0,

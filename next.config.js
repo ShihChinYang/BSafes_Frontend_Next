@@ -2,11 +2,13 @@
 const nextConfig = {
   reactStrictMode: true,
   output: 'export',
+  // Opt-in: SOURCE_MAPS=true npm run build  (emits .js.map files into out/)
+  productionBrowserSourceMaps: process.env.SOURCE_MAPS === 'true',
   images: {
     unoptimized: true
   },
 
-  webpack: (config, { isServer }) => {
+  webpack: (config, { isServer, dev }) => {
     if (!isServer) {
       // don't resolve 'fs' module on the client to prevent this error on build --> Error: Can't resolve 'fs'
       config.resolve.fallback = {
@@ -43,9 +45,15 @@ const nextConfig = {
       });
     });
     
+    // Debug builds (SOURCE_MAPS=true): skip minification so variables keep
+    // their original names in Safari Web Inspector.
+    if (!dev && process.env.SOURCE_MAPS === 'true') {
+      config.optimization.minimize = false;
+    }
+
     return config;
   },
-  allowedDevOrigins: ['127.0.0.1']
+  allowedDevOrigins: ['127.0.0.1', '192.168.1.141', '192.168.1.*']
 }
 
 module.exports = nextConfig

@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "build:sourcemaps": "SOURCE_MAPS=true next build --webpack"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "file:tools/excalidraw.tgz",
